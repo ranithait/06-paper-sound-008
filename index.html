@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>සවන් දෙමු සහ ශබ්දයට සංවේදී වෙමු | Let’s Listen & be Sensitive to the Sound</title>
+    <style>
+        :root {
+            --primary-color: #ff6f61; /* Coral Red */
+            --secondary-color: #8c52ff; /* Purple */
+            --text-color: #333;
+            --correct-color: #28a745;
+            --incorrect-color: #dc3545;
+            --balloon-bg: #fff0d9; /* Creamy Yellow */
+            --balloon-border: #ff8c00; /* Dark Orange */
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            color: var(--text-color);
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 20px;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            margin-bottom: 20px;
+            backdrop-filter: blur(3px);
+            max-width: 90%;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin: 0 0 5px 0;
+            font-size: 1.8em;
+        }
+
+        h2 {
+            color: #555;
+            font-size: 1em;
+            margin: 0;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s, transform 0.1s;
+            box-shadow: 0 4px #d9534f;
+            background-color: var(--primary-color);
+            color: white;
+            font-size: 0.9em;
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px #d9534f;
+        }
+        
+        #color-button {
+            background-color: var(--secondary-color);
+            box-shadow: 0 4px #6a40a5;
+        }
+        #color-button:active {
+            box-shadow: 0 2px #6a40a5;
+        }
+
+        .quiz-container {
+            width: 90%;
+            max-width: 700px;
+            min-height: 450px;
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        /* --- Question Balloon Style --- */
+        #question-balloon {
+            background: var(--balloon-bg);
+            border: 3px solid var(--balloon-border);
+            border-radius: 50px 50px 50px 20px; /* Rounded corners for balloon look */
+            padding: 30px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+            z-index: 10;
+            transition: all 0.5s ease-in-out;
+        }
+
+        /* Balloon Tail */
+        #question-balloon::after {
+            content: '';
+            position: absolute;
+            bottom: -35px; /* Position the tail below */
+            left: 50%;
+            transform: translateX(-50%) rotate(45deg);
+            width: 30px;
+            height: 30px;
+            background: var(--balloon-bg);
+            border: 3px solid var(--balloon-border);
+            border-top: none;
+            border-left: none;
+            border-radius: 0 0 10px 0;
+            z-index: 9;
+        }
+        
+        .question-text {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+        
+        /* Navigation Buttons under the balloon */
+        .quiz-nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 45px; /* Push down to clear the balloon tail */
+            padding: 0 10px;
+        }
+
+        /* MCQ Options */
+        .mcq-option {
+            background-color: #fff;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background-color 0.2s, box-shadow 0.2s;
+            border: 1px solid #ccc;
+            font-size: 1em;
+        }
+
+        .mcq-option:hover {
+            background-color: #f5f5f5;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .mcq-option.correct {
+            background-color: var(--correct-color);
+            color: white;
+            border-color: var(--correct-color);
+        }
+
+        .mcq-option.incorrect {
+            background-color: var(--incorrect-color);
+            color: white;
+            border-color: var(--incorrect-color);
+        }
+
+        /* Feedback and Explanation */
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            display: none;
+            line-height: 1.4;
+            animation: fadeIn 0.5s;
+        }
+        .feedback.correct-fb { background-color: #d4edda; color: var(--correct-color); }
+        .feedback.incorrect-fb { background-color: #f8d7da; color: var(--incorrect-color); }
+        .feedback p { margin: 5px 0; }
+        .feedback strong { font-size: 1.1em; }
+
+        /* --- Floating Emojis around the Question Balloon --- */
+        .emoji-container {
+            position: absolute;
+            top: -50px; /* Position slightly above the quiz container */
+            left: -50px;
+            width: calc(100% + 100px);
+            height: calc(100% + 100px);
+            pointer-events: none;
+            overflow: visible;
+            z-index: 1; /* Behind the balloon */
+        }
+
+        .emoji {
+            position: absolute;
+            font-size: 3em;
+            animation: float-around linear infinite;
+        }
+
+        /* Repositioning the Emojis outside the main content area */
+        .emoji:nth-child(1) { left: 0%; top: 20%; animation-duration: 10s; animation-delay: 0s; } /* Bird */
+        .emoji:nth-child(2) { right: 0%; top: 10%; animation-duration: 12s; animation-delay: 3s; } /* Horn */
+        .emoji:nth-child(3) { left: 10%; bottom: 10%; animation-duration: 14s; animation-delay: 6s; } /* Speaker */
+        .emoji:nth-child(4) { right: 5%; bottom: 20%; animation-duration: 11s; animation-delay: 9s; } /* Trumpet */
+
+        @keyframes float-around {
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 0.8; }
+            25% { transform: translate(20px, -20px) scale(1.1) rotate(5deg); opacity: 1; }
+            50% { transform: translate(-10px, 30px) scale(0.9) rotate(-5deg); opacity: 0.7; }
+            75% { transform: translate(-30px, -10px) scale(1.1) rotate(5deg); opacity: 0.9; }
+            100% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 0.8; }
+        }
+        
+        #score-board {
+            text-align: center;
+            font-size: 1.2em;
+            padding: 10px 20px;
+            background: #fff;
+            border-radius: 8px;
+            border: 1px solid var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div id="header-si">
+            <h1>සවන් දෙමු සහ ශබ්දයට සංවේදී වෙමු</h1>
+            <h2>ICT - 6 ශ්‍රේණිය | අන්තර්ක්‍රියාකාරී ප්‍රශ්නාවලිය (ප්‍රශ්න 30)</h2>
+        </div>
+        <div id="header-en" style="display: none;">
+            <h1>Let’s Listen & be Sensitive to the Sound</h1>
+            <h2>ICT - Grade 6 | Interactive Quiz (30 Questions)</h2>
+        </div>
+        
+        <div class="controls">
+            <button id="lang-toggle" onclick="toggleLanguage()">Language | භාෂාව</button>
+            <button id="color-button" onclick="changeThemeColor()">Change Color | වර්ණය වෙනස් කරන්න</button>
+        </div>
+    </header>
+
+    <div class="quiz-container">
+        
+        <div class="emoji-container">
+            <span class="emoji">🐦</span> <span class="emoji">📢</span> <span class="emoji">🎧</span> <span class="emoji">🎷</span> </div>
+
+        <div id="question-balloon">
+            <div id="quiz-content">
+                <p id="loading-si">ප්‍රශ්න පූරණය වෙමින් පවතී...</p>
+                <p id="loading-en" style="display: none;">Loading questions...</p>
+            </div>
+            
+            <div id="feedback-area" class="feedback">
+            </div>
+        </div>
+
+        <div class="quiz-nav-buttons">
+            <button id="prev-btn" onclick="prevQuestion()" disabled>පෙර | Previous</button>
+            <button id="next-btn" onclick="nextQuestion()">ඊළඟ | Next</button>
+        </div>
+    </div>
+    
+    <div id="score-board">
+        <span id="score-si">සමස්ත ලකුණු: 0 / 30</span>
+        <span id="score-en" style="display: none;">Overall Score: 0 / 30</span>
+    </div>
+
+    <script>
+        // --- 30 Quiz Data (15 MCQ, 15 Sorting/Matching) ---
+        const quizData = [
+            // --- MCQ Questions (15) ---
+            {
+                type: 'mcq', id: 1,
+                si: { q: "ශබ්දය මාධ්‍ය සංරචකයක් ලෙස හඳුනාගත යුත්තේ ඇයි?", options: ["කථිකයාට සවන් දීමට", "පරිසරය අලංකාර කිරීමට", "පටිගත කිරීම, සංස්කරණය සහ බෙදා හැරීමට හැකි නිසා", "වීඩියෝ පටවලට පමණක් වැදගත් වන නිසා"], explanation: "ශබ්දය යනු තොරතුරු හා සන්නිවේදන තාක්ෂණයේදී හසුරුවන මූලික මාධ්‍යයකි." },
+                en: { q: "Why should sound be identified as a media component?", options: ["To listen to the speaker", "To decorate the environment", "Because it can be recorded, edited, and shared", "Because it is only important for video clips"], explanation: "Sound is a fundamental medium manipulated in Information and Communication Technology." },
+                answerIndex: 2
+            },
+            {
+                type: 'mcq', id: 2,
+                si: { q: "'සංවේදීව සවන් දීම' (Sensitive Listening) යන්නෙන් අදහස් කරන්නේ කුමක්ද?", options: ["ඉතා හයියෙන් කතා කිරීම", "සියුම් සහ නොපෙනෙන ශබ්ද කෙරෙහි අවධානය යොමු කිරීම", "කන් වැසීම", "ශබ්දය නොසලකා හැරීම"], explanation: "සංවේදීව සවන් දීම යනු සාමාන්‍යයෙන් නොසලකා හරින සියුම් පාරිසරික ශබ්ද හඳුනා ගැනීමයි." },
+                en: { q: "What does 'Sensitive Listening' mean?", options: ["Speaking very loudly", "Paying attention to subtle and inconspicuous sounds", "Covering the ears", "Ignoring the sound"], explanation: "Sensitive listening involves recognizing subtle environmental sounds that are usually ignored." },
+                answerIndex: 1
+            },
+            {
+                type: 'mcq', id: 3,
+                si: { q: "මිනිසා විසින් නිර්මාණය කරන ලද ශබ්දයක් සඳහා උදාහරණයක් තෝරන්න.", options: ["ගෙම්බන්ගේ නාදය", "ගසක කොළ සලන ශබ්දය", "වාහනයක නලාව", "වර්ෂාව"], explanation: "වාහන නළා යනු මිනිසා විසින් නිර්මාණය කරන ලද තාක්ෂණයෙන් නිපදවන ශබ්ද වේ." },
+                en: { q: "Choose an example of a man-made sound.", options: ["Croaking of frogs", "Rustling of leaves on a tree", "Vehicle horn", "Rain"], explanation: "Vehicle horns are sounds produced by man-made technology." },
+                answerIndex: 2
+            },
+            {
+                type: 'mcq', id: 4,
+                si: { q: "ශබ්දය පටිගත කිරීමේදී ඉවත් කළ යුතු අනවශ්‍ය ශබ්දයක් කුමක්ද?", options: ["සංගීතය", "කටහඬ", "පසුබිම් ඝෝෂාව", "තනු නිර්මාණය"], explanation: "පසුබිම් ඝෝෂාව යනු ශ්‍රව්‍ය ගුණාත්මක භාවයට හානි කරන අනවශ්‍ය ශබ්ද වේ." },
+                en: { q: "What is an unwanted sound that should be removed during sound recording?", options: ["Music", "Voice", "Background noise", "Melody"], explanation: "Background noise is unwanted sound that degrades audio quality." },
+                answerIndex: 2
+            },
+            {
+                type: 'mcq', id: 5,
+                si: { q: "පරිසරයේ ස්වාභාවිකව ඇතිවන ශබ්දයකට උදාහරණයක්?", options: ["විදුලි පංකාවක් ක්‍රියාත්මක වන ශබ්දය", "ගුවන් යානයක ශබ්දය", "දිය ඇල්ලක ශබ්දය", "ගිටාරයක ශබ්දය"], explanation: "දිය ඇල්ලක ශබ්දය ස්වභාවිකව පරිසරයේ ඇතිවේ." },
+                en: { q: "An example of a naturally occurring sound in the environment?", options: ["Sound of a fan operating", "Sound of an airplane", "Sound of a waterfall", "Sound of a guitar"], explanation: "The sound of a waterfall occurs naturally in the environment." },
+                answerIndex: 2
+            },
+            {
+                type: 'mcq', id: 6,
+                si: { q: "ශ්‍රව්‍ය සංස්කරණ මෘදුකාංග (Audio Editing Software) සඳහා ඇති ප්‍රධාන භාවිතය කුමක්ද?", options: ["වීඩියෝ නැරඹීම", "ඩිජිටල් ශ්‍රව්‍ය ගොනු වෙනස් කිරීම සහ හැසිරවීම", "ලේඛන මුද්‍රණය කිරීම", "දත්ත ගබඩා කිරීම"], explanation: "ශ්‍රව්‍ය සංස්කරණ මෘදුකාංග නිර්මාණය කර ඇත්තේ ශ්‍රව්‍ය ගොනු වෙනස් කිරීමටය." },
+                en: { q: "What is the main use of Audio Editing Software?", options: ["Watching videos", "Manipulating and modifying digital audio files", "Printing documents", "Storing data"], explanation: "Audio editing software is designed to modify audio files." },
+                answerIndex: 1
+            },
+            {
+                type: 'mcq', id: 7,
+                si: { q: "කුරුළු පියාපත් සලන ශබ්දයට සවන් දීම වැදගත් වන්නේ ඇයි?", options: ["එය හයියෙන් ඇසෙන නිසා", "ශබ්දයට ඇති සංවේදී බව වැඩි දියුණු කිරීමට", "වෙනත් ශබ්ද වළක්වා ගැනීමට", "ශබ්දයේ තත්ත්වය අඩු කිරීමට"], explanation: "සියුම් ශබ්දවලට සවන් දීම අපගේ ශබ්ද සංවේදීතාව පුහුණු කරයි." },
+                en: { q: "Why is it important to listen to the sound of birds' wings flapping?", options: ["Because it is loud", "To enhance sensitivity to sound", "To avoid other sounds", "To reduce sound quality"], explanation: "Listening to subtle sounds trains our sound sensitivity." },
+                answerIndex: 1
+            },
+            {
+                type: 'mcq', id: 8,
+                si: { q: "ශබ්දය පරිගණකයක ගබඩා කරන්නේ කෙසේද?", options: ["තීන්ත ලෙස", "වීඩියෝ පට ලෙස", "ශ්‍රව්‍ය ගොනු ආකෘති ලෙස (MP3, WAV)", "ඡායාරූප ලෙස"], explanation: "ශ්‍රව්‍ය ගොනු ආකෘති යනු ඩිජිටල් ශ්‍රව්‍ය දත්ත ගබඩා කිරීමේ ක්‍රම වේ." },
+                en: { q: "How is sound stored in a computer?", options: ["As ink", "As video clips", "As audio file formats (MP3, WAV)", "As photos"], explanation: "Audio file formats are methods of storing digital audio data." },
+                answerIndex: 2
+            },
+            {
+                type: 'mcq', id: 9,
+                si: { q: "පාසලක සීනුවක ශබ්දය වර්ගීකරණය කළ හැකි හොඳම ආකාරය කුමක්ද?", options: ["සංගීතය", "ස්වාභාවික ශබ්දය", "අනතුරු ඇඟවීමේ ශබ්දය/කෘත්‍රිම ශබ්දය", "සත්ව ශබ්දය"], explanation: "පාසල් සීනුවක් යනු කාලය දැක්වීමට භාවිතා කරන කෘත්‍රිම (මිනිසා විසින් සාදන ලද) අනතුරු ඇඟවීමේ ශබ්දයකි." },
+                en: { q: "What is the best way to classify the sound of a school bell?", options: ["Music", "Natural sound", "Alarm sound/Man-made sound", "Animal sound"], explanation: "A school bell is a man-made alarm sound used to signal time." },
+                answerIndex: 2
+            },
+            {
+                type: 'mcq', id: 10,
+                si: { q: "ශබ්දයට සංවේදීව සවන් දීම ICT හිදී වැදගත් වන්නේ ඇයි?", options: ["කලාත්මක වීමට", "නිවැරදි ශබ්ද බලපෑම් හඳුනා ගැනීමට සහ යෙදීමට", "කාලය නාස්ති කිරීමට", "කියවීමට ඉගෙන ගැනීමට"], explanation: "ශබ්දයට සංවේදීව සවන් දීම ශ්‍රව්‍ය ගොනුවක නිවැරදි බලපෑම් හඳුනා ගැනීමට උපකාරී වේ." },
+                en: { q: "Why is sensitive listening to sound important in ICT?", options: ["To be artistic", "To identify and apply correct sound effects", "To waste time", "To learn reading"], explanation: "Sensitive listening helps identify correct effects within an audio file." },
+                answerIndex: 1
+            },
+            {
+                type: 'mcq', id: 11,
+                si: { q: "එඩ්ගාර් වරේස් (Edgard Varese) ට අනුව සංගීතය යනු කුමක්ද?", options: ["ඉතා හයියෙන් වාදනය කිරීම", "සංවිධානාත්මක ශබ්දය", "අවස්ථාවට අදාළ නැති ශබ්දය", "ස්වාභාවික ශබ්ද පමණක්"], explanation: "එඩ්ගාර් වරේස්ගේ ප්‍රසිද්ධ ප්‍රකාශය: 'සංගීතය යනු සංවිධානාත්මක ශබ්දයයි'." },
+                en: { q: "According to Edgard Varese, what is music?", options: ["Playing very loudly", "Organized Sound", "Irrelevant noise", "Natural sounds only"], explanation: "Edgard Varese's famous quote is: 'Music is Organized Sound'." },
+                answerIndex: 1
+            },
+            {
+                type: 'mcq', id: 12,
+                si: { q: "ශබ්දය 'පටිගත කිරීම' යන්නෙන් අදහස් කරන්නේ කුමක්ද?", options: ["ඇස් පියා ගැනීම", "ශබ්දය මයික්‍රෆෝනයක් භාවිතයෙන් ග්‍රහණය කර ගබඩා කිරීම", "ශබ්දය මුඛයෙන් පිට කිරීම", "ශබ්දය ලිවීම"], explanation: "පටිගත කිරීම යනු මයික්‍රෆෝනයක් භාවිතයෙන් ශබ්දය ග්‍රහණය කර පසුව සවන් දීමට ගබඩා කිරීමයි." },
+                en: { q: "What does 'Recording' sound mean?", options: ["Closing eyes", "Capturing and storing sound using a microphone", "Emitting sound from the mouth", "Writing down the sound"], explanation: "Recording is capturing sound using a microphone and storing it for later playback." },
+                answerIndex: 1
+            },
+            {
+                type: 'mcq', id: 13,
+                si: { q: "පටිගත කළ ශ්‍රව්‍ය ගොනුවක 'ඝෝෂාව' (Noise) ඉවත් කිරීම සඳහා අවශ්‍ය වන ප්‍රධාන කෞශල්‍යය කුමක්ද?", options: ["නිශ්ශබ්දතාව", "සංවේදීව සවන් දීම", "වේගයෙන් ලිවීම", "දුරකථන භාවිතය"], explanation: "ශ්‍රව්‍ය ගොනු වලින් ඝෝෂාව ඉවත් කිරීමට පෙර, කුමන කොටස ඝෝෂාව දැයි සංවේදීව සවන් දී හඳුනාගත යුතුය." },
+                en: { q: "What is the key skill needed to remove 'Noise' from a recorded audio file?", options: ["Silence", "Sensitive Listening", "Fast writing", "Using the phone"], explanation: "Before removing noise from an audio file, one must use sensitive listening to identify what part is noise." },
+                answerIndex: 1
+            },
+            {
+                type: 'mcq', id: 14,
+                si: { q: "පටිගත කිරීමේදී ශබ්දයේ ගුණාත්මක භාවයට වඩාත් හානි කළ හැකි ශබ්දය කුමක්ද?", options: ["පසුබිමෙහි කතා කරන ළමයෙකුගේ කටහඬ", "සංගීත භාණ්ඩයක් වාදනය කිරීම", "පටිගත කරන ලද කටහඬ", "සීනුව නාද වීම"], explanation: "පසුබිමෙහි කතා කරන ළමයෙකුගේ කටහඬ අනවශ්‍ය ඝෝෂාවක් ලෙස පටිගත වී ගුණාත්මක භාවයට හානි කළ හැකිය." },
+                en: { q: "Which sound is most likely to damage the quality of a recording?", options: ["A child's voice talking in the background", "Playing a musical instrument", "The recorded voice", "A bell ringing"], explanation: "A child's voice talking in the background can be recorded as unwanted noise and damage quality." },
+                answerIndex: 0
+            },
+            {
+                type: 'mcq', id: 15,
+                si: { q: "ICT හිදී 'ශබ්දයට සංවේදී වීමට' අප පුහුණු විය යුත්තේ ඇයි?", options: ["ගුරුවරයා සතුටු කිරීමට", "අපගේ ශ්‍රව්‍ය සංස්කරණ කටයුතු වල නිරවද්‍යතාවය වැඩි කිරීමට", "වඩා හොඳින් කතා කිරීමට", "වීඩියෝ සෑදීමට පමණක්"], explanation: "සංවේදීතාවය ශ්‍රව්‍ය සංස්කරණ කටයුතු වලදී නිරවද්‍යතාවය වැඩි කරයි." },
+                en: { q: "Why must we train ourselves to be 'Sensitive to Sound' in ICT?", options: ["To please the teacher", "To increase the accuracy of our audio editing work", "To speak better", "Only for making videos"], explanation: "Sensitivity increases accuracy in audio editing tasks." },
+                answerIndex: 1
+            },
+
+            // --- Sorting/Matching Questions (15) ---
+            {
+                type: 'sort', id: 16,
+                si: { q: "මෙම ශබ්ද නිවැරදිව වර්ගීකරණය කරන්න: ස්වාභාවික ද? නැතහොත් මිනිසා විසින් සාදන ලද්දක් ද?", terms: ["දිය ඇල්ල", "දුම්රිය නලාව", "මී මැස්සන්ගේ නාදය", "ගිටාරය"], categories: ["ස්වාභාවික", "මිනිසා විසින් සාදන ලද"], explanation: "ස්වාභාවික ශබ්ද පරිසරයෙන් ඇති වන අතර, මිනිසා විසින් සාදන ලද ශබ්ද යන්ත්‍ර හෝ උපකරණ භාවිතයෙන් ඇති වේ." },
+                en: { q: "Sort these sounds: Natural or Man-made?", terms: ["Waterfall", "Train Horn", "Buzzing of Bees", "Guitar"], categories: ["Natural", "Man-made"], explanation: "Natural sounds originate from the environment, while Man-made sounds use machines or instruments." },
+                correct: { "Waterfall": "ස්වාභාවික", "Train Horn": "මිනිසා විසින් සාදන ලද", "Buzzing of Bees": "ස්වාභාවික", "Guitar": "මිනිසා විසින් සාදන ලද" }
+            },
+            {
+                type: 'sort', id: 17,
+                si: { q: "මෙම ශබ්ද නිවැරදිව වර්ගීකරණය කරන්න: උස් ශබ්දයක් ද? නැතහොත් සියුම් ශබ්දයක් ද?", terms: ["අකුණු ගැසීම", "කොළ සලන ශබ්දය", "ගුවන් යානයක ශබ්දය", "මලක් පිපෙන ශබ්දය"], categories: ["උස් ශබ්දයක් (Loud)", "සියුම් ශබ්දයක් (Subtle)"], explanation: "සියුම් ශබ්දවලට සංවේදීව සවන් දීම අවශ්‍ය වන අතර, උස් ශබ්ද පහසුවෙන් ඇසෙනු ඇත." },
+                en: { q: "Sort these sounds: Loud or Subtle Sound?", terms: ["Thunderclap", "Rustling Leaves", "Airplane Sound", "Flower Blossoming Sound"], categories: ["Loud", "Subtle"], explanation: "Subtle sounds require sensitive listening, while loud sounds are easily heard." },
+                correct: { "Thunderclap": "උස් ශබ්දයක් (Loud)", "Rustling Leaves": "සියුම් ශබ්දයක් (Subtle)", "Airplane Sound": "උස් ශබ්දයක් (Loud)", "Flower Blossoming Sound": "සියුම් ශබ්දයක් (Subtle)" }
+            },
+            {
+                type: 'sort', id: 18,
+                si: { q: "මෙම උපකරණවල භාවිතය නිවැරදිව වර්ගීකරණය කරන්න: පටිගත කිරීම ද? නැතහොත් ප්‍රතිනිෂ්පාදනය ද?", terms: ["මයික්‍රෆෝනය", "ස්පීකරය", "ශ්‍රව්‍ය පටය", "හෙඩ්ෆෝනය"], categories: ["පටිගත කිරීම", "ප්‍රතිනිෂ්පාදනය"], explanation: "මයික්‍රෆෝනයක් ශබ්දය ග්‍රහණය කරන අතර ස්පීකර්/හෙඩ්ෆෝන මඟින් එය නැවත වාදනය කරයි." },
+                en: { q: "Sort these devices by function: Recording or Playback?", terms: ["Microphone", "Speaker", "Audio Tape", "Headphones"], categories: ["Recording", "Playback"], explanation: "A microphone captures sound, while speakers/headphones reproduce it." },
+                correct: { "Microphone": "පටිගත කිරීම", "Speaker": "ප්‍රතිනිෂ්පාදනය", "Audio Tape": "පටිගත කිරීම", "Headphones": "ප්‍රතිනිෂ්පාදනය" }
+            },
+            {
+                type: 'sort', id: 19,
+                si: { q: "මෙම ශබ්ද වර්ගීකරණය කරන්න: ඝෝෂාව ද? නැතහොත් සංගීතය ද?", terms: ["වාහනයක එන්ජිම", "වයලීනය", "පසුබිම් කතාබහ", "තාලයට වාදනය කරන බෙරය"], categories: ["ඝෝෂාව (Noise)", "සංගීතය (Music)"], explanation: "සංගීතය සංවිධානාත්මක ශබ්දය වන අතර ඝෝෂාව සාමාන්‍යයෙන් අහඹු හෝ අනවශ්‍ය ශබ්ද වේ." },
+                en: { q: "Sort these sounds: Noise or Music?", terms: ["Car Engine Idling", "Violin Playing", "Background Chattering", "Drum played to a beat"], categories: ["Noise", "Music"], explanation: "Music is organized sound, while noise is generally random or unwanted sound." },
+                correct: { "Car Engine Idling": "ඝෝෂාව (Noise)", "Violin Playing": "සංගීතය (Music)", "Background Chattering": "ඝෝෂාව (Noise)", "Drum played to a beat": "සංගීතය (Music)" }
+            },
+            {
+                type: 'sort', id: 20,
+                si: { q: "මෙම ශබ්ද වර්ගීකරණය කරන්න: සත්ව ශබ්ද ද? නැතහොත් පාරිසරික ශබ්ද ද?", terms: ["කුරුළු කිචිචිය", "සුළඟ හමන ශබ්දය", "බල්ලෙක් බිරීම", "වැහි බිංදු"], categories: ["සත්ව", "පාරිසරික (ස්වාභාවික)"], explanation: "පාරිසරික ශබ්ද ස්වභාවධර්මයෙන් පැමිණෙන අතර සත්ව ශබ්ද පැමිණෙන්නේ ජීවීන්ගෙනි." },
+                en: { q: "Sort these sounds: Animal or Environmental?", terms: ["Bird Chirping", "Wind Howling", "Dog Barking", "Raindrops"], categories: ["Animal", "Environmental (Natural)"], explanation: "Environmental sounds come from nature itself, while animal sounds come from living creatures." },
+                correct: { "Bird Chirping": "සත්ව", "Wind Howling": "පාරිසරික (ස්වාභාවික)", "Dog Barking": "සත්ව", "Raindrops": "පාරිසරික (ස්වාභාවික)" }
+            },
+            // Additional 10 Sort/Match Questions
+            {
+                type: 'sort', id: 21,
+                si: { q: "ශබ්දයේ ගුණාත්මකභාවය අනුව වර්ගීකරණය කරන්න: හොඳම තත්ත්වය ද? නැතහොත් අඩු තත්ත්වය ද?", terms: ["WAV ගොනුව", "MP3 ගොනුව", "FLAC ගොනුව", "Streaming Music"], categories: ["හොඳම තත්ත්වය", "අඩු තත්ත්වය"], explanation: "WAV සහ FLAC යනු Lossless ආකෘති වන අතර MP3 සහ Streaming යනු Lossy ආකෘති වේ." },
+                en: { q: "Classify by Sound Quality: Best Quality or Lower Quality?", terms: ["WAV File", "MP3 File", "FLAC File", "Streaming Music"], categories: ["Best Quality", "Lower Quality"], explanation: "WAV and FLAC are lossless formats, while MP3 and streaming are lossy formats." },
+                correct: { "WAV File": "හොඳම තත්ත්වය", "MP3 File": "අඩු තත්ත්වය", "FLAC File": "හොඳම තත්ත්වය", "Streaming Music": "අඩු තත්ත්වය" }
+            },
+            {
+                type: 'sort', id: 22,
+                si: { q: "මෙම ක්‍රියා ශබ්ද සංස්කරණයේදී නිවැරදිව වර්ගීකරණය කරන්න: ඇතුළත් කිරීම ද? නැතහොත් පිටපත් කිරීම ද?", terms: ["Import File", "Export File", "Copy Sound Clip", "Paste Sound Clip"], categories: ["ඇතුළත් කිරීම", "පිටපත් කිරීම"], explanation: "Import/Paste යනු වැඩසටහනකට දත්ත ඇතුළු කිරීමේ ක්‍රියාවලි වන අතර Export/Copy යනු පිටපත් කිරීමේ ක්‍රියාවලි වේ." },
+                en: { q: "Classify these actions in audio editing: Input or Output?", terms: ["Import File", "Export File", "Copy Sound Clip", "Paste Sound Clip"], categories: ["Input", "Output"], explanation: "Import/Paste are processes for putting data into the program, while Export/Copy relate to outputting or duplicating." },
+                correct: { "Import File": "ඇතුළත් කිරීම", "Export File": "පිටපත් කිරීම", "Copy Sound Clip": "පිටපත් කිරීම", "Paste Sound Clip": "ඇතුළත් කිරීම" }
+            },
+            {
+                type: 'sort', id: 23,
+                si: { q: "මෙම ශබ්ද නිවැරදිව වර්ගීකරණය කරන්න: යාන්ත්‍රික ශබ්ද ද? නැතහොත් ජීවී ශබ්ද ද?", terms: ["වැඩ කරන වායු සමීකරණය", "කැස්ස", "සුළං මෝලක ශබ්දය", "බිළිඳෙකුගේ ඇඬීම"], categories: ["යාන්ත්‍රික", "ජීවී"], explanation: "යාන්ත්‍රික ශබ්ද යන්ත්‍රවලින් නිකුත් වන අතර ජීවී ශබ්ද ජීවීන්ගෙන් නිකුත් වේ." },
+                en: { q: "Classify these sounds: Mechanical or Living Sound?", terms: ["Working AC Unit", "Coughing", "Windmill Sound", "Baby Crying"], categories: ["Mechanical", "Living"], explanation: "Mechanical sounds come from machines, and living sounds come from living beings." },
+                correct: { "Working AC Unit": "යාන්ත්‍රික", "Coughing": "ජීවී", "Windmill Sound": "යාන්ත්‍රික", "Baby Crying": "ජීවී" }
+            },
+            {
+                type: 'sort', id: 24,
+                si: { q: "මෙම ශබ්ද නිවැරදිව වර්ගීකරණය කරන්න: මිනිස් කටහඬ ද? නැතහොත් සංගීත භාණ්ඩ ද?", terms: ["ගායනය", "තනු වාදනය", "කතාව", "බෙර වාදනය"], categories: ["මිනිස් කටහඬ", "සංගීත භාණ්ඩ"], explanation: "ගායනය සහ කතාව මිනිස් කටහඬ වන අතර තනු වාදනය සහ බෙර වාදනය සංගීත භාණ්ඩ වේ." },
+                en: { q: "Classify these sounds: Human Voice or Musical Instrument?", terms: ["Singing", "Playing a Melody", "Speech", "Drumming"], categories: ["Human Voice", "Musical Instrument"], explanation: "Singing and Speech are human voice, while playing a melody and drumming are musical instruments." },
+                correct: { "Singing": "මිනිස් කටහඬ", "Playing a Melody": "සංගීත භාණ්ඩ", "Speech": "මිනිස් කටහඬ", "Drumming": "සංගීත භාණ්ඩ" }
+            },
+            {
+                type: 'sort', id: 25,
+                si: { q: "ශබ්ද උපාංගවල ක්‍රියාකාරිත්වය වර්ගීකරණය කරන්න: ආදානය ද? නැතහොත් ප්‍රතිදානය ද?", terms: ["මයික්‍රෆෝනය", "ස්පීකරය", "කණෙහි ඩයප්‍රමය", "කටහඬ"], categories: ["ආදානය", "ප්‍රතිදානය"], explanation: "මයික්‍රෆෝනයක් මගින් ශබ්දය ආදානය කරන අතර ස්පීකරයක් මගින් එය ප්‍රතිදානය කරයි." },
+                en: { q: "Classify sound device functions: Input or Output?", terms: ["Microphone", "Speaker", "Eardrum", "Voice"], categories: ["Input", "Output"], explanation: "A microphone inputs sound, while a speaker outputs it." },
+                correct: { "Microphone": "ආදානය", "Speaker": "ප්‍රතිදානය", "Eardrum": "ආදානය", "Voice": "ප්‍රතිදානය" }
+            },
+            {
+                type: 'sort', id: 26,
+                si: { q: "ශබ්දය සඳහා සංවේදීතාව ඉහළ නැංවීමට උපකාරී වන දේ වර්ගීකරණය කරන්න: උපකාරී වේ ද? නැතහොත් බාධා කරයි ද?", terms: ["නිහඬව සවන් දීම", "පසුබිම් ඝෝෂාව", "සීරුමාරු කිරීමට පුහුණු වීම", "ඇස් පියා ගැනීම"], categories: ["උපකාරී වේ", "බාධා කරයි"], explanation: "නිහඬව සවන් දීම සහ පුහුණු වීම සංවේදීතාවයට උපකාරී වන අතර ඝෝෂාව බාධා කරයි." },
+                en: { q: "Classify what helps or hinders sound sensitivity: Helps or Hinders?", terms: ["Listening in silence", "Background Noise", "Practicing adjustments", "Closing your eyes"], categories: ["Helps", "Hinders"], explanation: "Listening in silence and practicing help sensitivity, while noise hinders it." },
+                correct: { "Listening in silence": "උපකාරී වේ", "Background Noise": "බාධා කරයි", "Practicing adjustments": "උපකාරී වේ", "Closing your eyes": "උපකාරී වේ" }
+            },
+            {
+                type: 'sort', id: 27,
+                si: { q: "මෙම ශබ්ද නිවැරදිව වර්ගීකරණය කරන්න: ගෘහස්ථ ද? නැතහොත් එළිමහන් ද?", terms: ["ජල කරාමයක්", "රිය පැදවීම", "ටීවී ශබ්දය", "ගසක් කැපීම"], categories: ["ගෘහස්ථ", "එළිමහන්"], explanation: "ගෘහස්ථ ශබ්ද නිවස තුළ සිදු වන අතර එළිමහන් ශබ්ද පිටත සිදු වේ." },
+                en: { q: "Classify these sounds: Indoor or Outdoor?", terms: ["Running Tap", "Car Driving", "TV Volume", "Tree Cutting"], categories: ["Indoor", "Outdoor"], explanation: "Indoor sounds occur inside the house, and outdoor sounds occur outside." },
+                correct: { "Running Tap": "ගෘහස්ථ", "Car Driving": "එළිමහන්", "TV Volume": "ගෘහස්ථ", "Tree Cutting": "එළිමහන්" }
+            },
+            {
+                type: 'sort', id: 28,
+                si: { q: "ICT හිදී ශබ්දය සංස්කරණය කිරීමේ පියවර වර්ගීකරණය කරන්න: පළමු පියවර ද? නැතහොත් අවසන් පියවර ද?", terms: ["ශබ්දය පටිගත කිරීම", "ගොනුව Export කිරීම", "අනවශ්‍ය කොටස් ඉවත් කිරීම", "ශබ්දයට බලපෑම් එකතු කිරීම"], categories: ["පළමු පියවර", "අවසන් පියවර"], explanation: "පටිගත කිරීම පළමු පියවර වන අතර Export කිරීම අවසන් පියවර වේ." },
+                en: { q: "Classify audio editing steps: First Step or Last Step?", terms: ["Recording Sound", "Exporting File", "Removing Unwanted Parts", "Adding Effects to Sound"], categories: ["First Step", "Last Step"], explanation: "Recording is the first step, and exporting is typically the last step." },
+                correct: { "Recording Sound": "පළමු පියවර", "Exporting File": "අවසන් පියවර", "Removing Unwanted Parts": "පළමු පියවර", "Adding Effects to Sound": "අවසන් පියවර" }
+            },
+            {
+                type: 'sort', id: 29,
+                si: { q: "මෙම ශබ්දවල තත්වය වර්ගීකරණය කරන්න: පැහැදිලි ද? නැතහොත් අපැහැදිලි ද?", terms: ["මයික්‍රෆෝනය අසල කතා කිරීම", "පිටතින් දුරින් කතා කිරීම", "ඉහළ ගුණාත්මක WAV ගොනුවක්", "පැරණි කැසට් පටයක්"], categories: ["පැහැදිලි", "අපැහැදිලි"], explanation: "මයික්‍රෆෝනය අසල කතා කිරීම සහ WAV ගොනුවක් පැහැදිලි වන අතර, දුර කතා කිරීම සහ පැරණි කැසට් අපැහැදිලි වේ." },
+                en: { q: "Classify the quality of these sounds: Clear or Unclear?", terms: ["Speaking close to a microphone", "Speaking far away outside", "High Quality WAV file", "Old Cassette Tape"], categories: ["Clear", "Unclear"], explanation: "Speaking close and a WAV file are clear, while far talking and old cassettes are unclear." },
+                correct: { "Speaking close to a microphone": "පැහැදිලි", "Speaking far away outside": "අපැහැදිලි", "High Quality WAV file": "පැහැදිලි", "Old Cassette Tape": "අපැහැදිලි" }
+            },
+            {
+                type: 'sort', id: 30,
+                si: { q: "මෙම කෙටි යතුරු (Shortcut Keys) භාවිතය වර්ගීකරණය කරන්න: ඉක්මන් ක්‍රියා ද? නැතහොත් මෙනු ක්‍රියා ද?", terms: ["Ctrl+C (පිටපත් කිරීම)", "File > Save As", "Edit > Delete", "Ctrl+Z (අහෝසි කිරීම)"], categories: ["ඉක්මන් ක්‍රියා", "මෙනු ක්‍රියා"], explanation: "Ctrl+C සහ Ctrl+Z යනු යතුරුපුවරු කෙටි යතුරු වන අතර අනෙක් ඒවා මෙනු ක්‍රියා වේ." },
+                en: { q: "Classify these actions: Quick Actions (Shortcut Keys) or Menu Actions?", terms: ["Ctrl+C (Copy)", "File > Save As", "Edit > Delete", "Ctrl+Z (Undo)"], categories: ["Quick Action", "Menu Action"], explanation: "Ctrl+C and Ctrl+Z are keyboard shortcuts, while the others are menu actions." },
+                correct: { "Ctrl+C (Copy)": "ඉක්මන් ක්‍රියා", "File > Save As": "මෙනු ක්‍රියා", "Edit > Delete": "මෙනු ක්‍රියා", "Ctrl+Z (Undo)": "ඉක්මන් ක්‍රියා" }
+            },
+        ];
+
+        let currentLang = 'si';
+        let currentQIndex = 0;
+        let score = 0;
+        let answered = new Array(quizData.length).fill(false);
+        const totalQuestions = quizData.length;
+
+        // --- Core Functions ---
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'si' ? 'en' : 'si';
+            document.documentElement.lang = currentLang;
+
+            // Toggle headers and loading messages
+            document.getElementById('header-si').style.display = currentLang === 'si' ? 'block' : 'none';
+            document.getElementById('header-en').style.display = currentLang === 'en' ? 'block' : 'none';
+            document.getElementById('loading-si').style.display = currentLang === 'si' ? 'block' : 'none';
+            document.getElementById('loading-en').style.display = currentLang === 'en' ? 'block' : 'none';
+            
+            // Toggle score board
+            document.getElementById('score-si').style.display = currentLang === 'si' ? 'block' : 'none';
+            document.getElementById('score-en').style.display = currentLang === 'en' ? 'block' : 'none';
+            
+            // Update button texts
+            document.getElementById('prev-btn').textContent = currentLang === 'si' ? 'පෙර | Previous' : 'Previous | පෙර';
+            document.getElementById('next-btn').textContent = currentLang === 'si' ? 'ඊළඟ | Next' : 'Next | ඊළඟ';
+            document.getElementById('lang-toggle').textContent = currentLang === 'si' ? 'Language | භාෂාව' : 'Language | භාෂාව';
+            document.getElementById('color-button').textContent = currentLang === 'si' ? 'Change Color | වර්ණය වෙනස් කරන්න' : 'Change Color | වර්ණය වෙනස් කරන්න';
+
+            // Re-render the current question to update text
+            showQuestion(currentQIndex);
+        }
+
+        function changeThemeColor() {
+            const colors = [
+                ['#ff6f61', '#8c52ff', '#d9534f', '#ff8c00'], // Coral-Purple
+                ['#007bff', '#28a745', '#0056b3', '#004085'], // Blue-Green
+                ['#fddb92', '#ff5858', '#e0c283', '#cc3e3e'], // Yellow-Red
+                ['#a1c4fd', '#c2e9fb', '#8aabdb', '#93c5d6'] // Light Blue
+            ];
+            
+            const [primary, secondary, shadow, border] = colors[Math.floor(Math.random() * colors.length)];
+            
+            document.documentElement.style.setProperty('--primary-color', primary);
+            document.documentElement.style.setProperty('--secondary-color', secondary);
+            document.documentElement.style.setProperty('--balloon-border', border);
+
+            document.getElementById('lang-toggle').style.boxShadow = `0 4px ${shadow}`;
+            document.getElementById('color-button').style.boxShadow = `0 4px ${shadow}`;
+        }
+
+        function updateScore(points) {
+            score += points;
+            document.getElementById('score-si').textContent = `සමස්ත ලකුණු: ${score} / ${totalQuestions}`;
+            document.getElementById('score-en').textContent = `Overall Score: ${score} / ${totalQuestions}`;
+        }
+        
+        // --- Navigation ---
+
+        function prevQuestion() {
+            if (currentQIndex > 0) {
+                currentQIndex--;
+                showQuestion(currentQIndex);
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQIndex < quizData.length - 1) {
+                currentQIndex++;
+                showQuestion(currentQIndex);
+            } else if (currentQIndex === quizData.length - 1) {
+                alert(currentLang === 'si' ? 'ප්‍රශ්නාවලිය අවසන්. ඔබේ ලකුණු පරීක්ෂා කරන්න!' : 'Quiz finished. Check your score!');
+            }
+        }
+
+        // --- Question Rendering ---
+
+        function showQuestion(index) {
+            const container = document.getElementById('quiz-content');
+            const feedbackArea = document.getElementById('feedback-area');
+            container.innerHTML = '';
+            feedbackArea.style.display = 'none';
+
+            const qData = quizData[index];
+            const qNum = index + 1;
+            
+            document.getElementById('prev-btn').disabled = index === 0;
+            document.getElementById('next-btn').disabled = index === quizData.length - 1;
+
+            if (!qData) {
+                container.innerHTML = `<p class="question-text">${currentLang === 'si' ? 'ප්‍රශ්න නැත.' : 'No more questions.'}</p>`;
+                return;
+            }
+
+            // Question Text
+            container.innerHTML = `<p class="question-text">${qNum}. ${qData[currentLang].q}</p>`;
+
+            // Render based on type
+            if (qData.type === 'mcq') {
+                renderMCQ(qData, container);
+            } else if (qData.type === 'sort') {
+                renderSort(qData, container);
+            }
+            
+            // If already answered, show the feedback immediately
+            if (answered[index]) {
+                const isCorrect = sessionStorage.getItem(`q${qData.id}-correct`) === 'true';
+                displayFeedback(qData, isCorrect);
+                disableQuestion(qData);
+            }
+        }
+
+        // --- MCQ Rendering and Checking ---
+
+        function renderMCQ(qData, container) {
+            qData[currentLang].options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'mcq-option';
+                optionDiv.textContent = option;
+                optionDiv.dataset.qId = qData.id;
+                optionDiv.dataset.index = index;
+                optionDiv.onclick = function() { checkMCQ(qData, index, this); };
+                container.appendChild(optionDiv);
+            });
+        }
+
+        function checkMCQ(qData, selectedIndex, element) {
+            disableQuestion(qData);
+            
+            const isCorrect = selectedIndex === qData.answerIndex;
+            let currentQScore = 0;
+
+            document.querySelectorAll(`.mcq-option[data-q-id='${qData.id}']`).forEach(opt => {
+                opt.onclick = null;
+                const optIndex = parseInt(opt.dataset.index);
+
+                if (optIndex === qData.answerIndex) {
+                    opt.classList.add('correct');
+                } else if (opt === element && !isCorrect) {
+                    opt.classList.add('incorrect');
+                }
+            });
+
+            if (!answered[currentQIndex]) {
+                if (isCorrect) {
+                    currentQScore = 1;
+                }
+                updateScore(currentQScore);
+                answered[currentQIndex] = true;
+                sessionStorage.setItem(`q${qData.id}-correct`, isCorrect);
+            }
+
+            displayFeedback(qData, isCorrect);
+        }
+
+        // --- Sorting Rendering and Checking ---
+
+        function renderSort(qData, container) {
+            const termDiv = document.createElement('div');
+            termDiv.style.marginTop = '15px';
+            termDiv.id = `sort-q-content-${qData.id}`;
+
+            const terms = currentLang === 'si' ? qData.si.terms : qData.en.terms;
+            const categories = currentLang === 'si' ? qData.si.categories : qData.en.categories;
+
+            terms.forEach((termText, index) => {
+                const pairDiv = document.createElement('div');
+                pairDiv.className = 'matching-pair';
+                pairDiv.style.display = 'flex';
+                pairDiv.style.justifyContent = 'space-between';
+                pairDiv.style.marginBottom = '10px';
+                
+                const termLabel = document.createElement('span');
+                termLabel.textContent = termText;
+                termLabel.style.fontWeight = 'normal';
+
+                const select = document.createElement('select');
+                select.className = 'matching-dropdown';
+                select.id = `match-q-${qData.id}-${index}`;
+                select.dataset.termKey = terms[index]; 
+                select.dataset.correctMatch = qData.correct[terms[index]]; // Get correct match key
+
+                const defaultOption = document.createElement('option');
+                defaultOption.value = "";
+                defaultOption.textContent = currentLang === 'si' ? "තෝරන්න" : "Select";
+                select.appendChild(defaultOption);
+
+                categories.forEach(category => {
+                    const option = document.createElement('option');
+                    option.value = category;
+                    option.textContent = category;
+                    select.appendChild(option);
+                });
+
+                pairDiv.appendChild(termLabel);
+                pairDiv.appendChild(select);
+                termDiv.appendChild(pairDiv);
+                
+                select.onchange = checkSort; // Check whenever any dropdown changes
+            });
+
+            container.appendChild(termDiv);
+        }
+
+        function checkSort() {
+            const qData = quizData[currentQIndex];
+            const dropdowns = document.querySelectorAll(`#sort-q-content-${qData.id} .matching-dropdown`);
+            let allAnswered = true;
+            let correctCount = 0;
+            let totalPairs = dropdowns.length;
+
+            dropdowns.forEach(select => {
+                if (select.value === "") allAnswered = false;
+            });
+
+            if (!allAnswered) return; // Wait until all are selected
+
+            // All are answered, now check and score
+            dropdowns.forEach(select => {
+                const isCorrect = select.value === select.dataset.correctMatch;
+                select.disabled = true;
+                select.style.backgroundColor = isCorrect ? 'var(--correct-color)' : 'var(--incorrect-color)';
+                select.style.color = 'white';
+                if (isCorrect) correctCount++;
+            });
+
+            let isPerfectlyCorrect = correctCount === totalPairs;
+            if (!answered[currentQIndex]) {
+                updateScore(correctCount); // Score based on pairs correct
+                answered[currentQIndex] = true;
+                sessionStorage.setItem(`q${qData.id}-correct`, isPerfectlyCorrect);
+            }
+            
+            displayFeedback(qData, isPerfectlyCorrect, correctCount, totalPairs);
+        }
+        
+        // --- Utility Functions ---
+        
+        function disableQuestion(qData) {
+            document.querySelectorAll(`.mcq-option[data-q-id='${qData.id}']`).forEach(opt => {
+                opt.onclick = null;
+            });
+            document.querySelectorAll(`#sort-q-content-${qData.id} .matching-dropdown`).forEach(select => {
+                select.disabled = true;
+            });
+        }
+
+        function displayFeedback(qData, isPerfectlyCorrect, correctCount = 0, totalPairs = 1) {
+            const feedbackArea = document.getElementById('feedback-area');
+            
+            let resultText, yourResponseText;
+
+            if (qData.type === 'mcq') {
+                resultText = currentLang === 'si' ? 
+                    (isPerfectlyCorrect ? '✅ නිවැරදි පිළිතුර!' : '❌ වැරදි පිළිතුර!') :
+                    (isPerfectlyCorrect ? '✅ Correct Answer!' : '❌ Incorrect Answer!');
+                yourResponseText = currentLang === 'si' ? 
+                    `ඔබේ පිළිතුර: ${isPerfectlyCorrect ? 'නිවැරදියි' : 'වැරදියි'}` : 
+                    `Your Response: ${isPerfectlyCorrect ? 'Correct' : 'Incorrect'}`;
+            } else if (qData.type === 'sort') {
+                const sortResult = currentLang === 'si' ? 
+                    `(${correctCount} න් ${totalPairs} ක් නිවැරදි)` :
+                    `(${correctCount} out of ${totalPairs} correct)`;
+                
+                resultText = currentLang === 'si' ? 
+                    (isPerfectlyCorrect ? `✅ සම්පූර්ණයෙන්ම නිවැරදියි! ${sortResult}` : `❌ අර්ධ වශයෙන් නිවැරදියි. ${sortResult}`) :
+                    (isPerfectlyCorrect ? `✅ Perfectly Correct! ${sortResult}` : `❌ Partially Correct. ${sortResult}`);
+                yourResponseText = currentLang === 'si' ? 
+                    `ඔබ ලබාගත් ලකුණු: ${correctCount}` : 
+                    `Your Score for this item: ${correctCount}`;
+            }
+            
+            const explanationTitle = currentLang === 'si' ? 'පැහැදිලි කිරීම:' : 'Explanation:';
+            
+            feedbackArea.innerHTML = `
+                <p><strong>${resultText}</strong></p>
+                <p>${yourResponseText}</p>
+                <p><strong>${explanationTitle}</strong> ${qData[currentLang].explanation}</p>
+            `;
+            feedbackArea.className = isPerfectlyCorrect ? 'feedback correct-fb' : 'feedback incorrect-fb';
+            feedbackArea.style.display = 'block';
+        }
+
+
+        // --- Initialization ---
+        window.onload = function() {
+            let initialScore = 0;
+            quizData.forEach((qData, index) => {
+                const storedResult = sessionStorage.getItem(`q${qData.id}-correct`);
+                if (storedResult !== null && qData.type === 'mcq' && storedResult === 'true') {
+                    // Simple MCQs score 1 point if correct
+                    initialScore += 1;
+                    answered[index] = true;
+                } else if (storedResult !== null && qData.type === 'sort') {
+                    // For sorts, re-calculate the stored score based on logic
+                    // This is complex, so for simplicity in the front-end, we assume all are answered if any result is stored.
+                    // The actual scoring logic is simpler: 1 point per correct pair, but we only store perfect/not.
+                    // We'll trust the stored total score or re-run the check (if possible), but for now, rely on session storage.
+                    // Since session storage only stores "perfect/not", we can't accurately restore partial score without more data.
+                    // Sticking to 1 point per perfect answer for now if needed, but the live check is accurate.
+                    // Let's rely on the live check's immediate score update and only track 'answered' status.
+                    answered[index] = true;
+                }
+            });
+
+            // Resetting score to 0 to rely on the live check for simplicity, as partial scores are hard to restore.
+            score = 0;
+            updateScore(0);
+            showQuestion(currentQIndex);
+        }
+    </script>
+</body>
+</html>
